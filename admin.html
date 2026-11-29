@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - Balas Live Chat</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { margin: 0; display: flex; height: 100vh; background: #f0f2f5; }
+        
+        /* Sidebar Daftar Chat */
+        .sidebar { width: 320px; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 15px; background: #2c3e50; color: white; font-weight: bold; }
+        #chat-list { flex: 1; overflow-y: auto; }
+        .chat-item { padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.2s; }
+        .chat-item:hover, .chat-item.active { background: #e8f4fd; }
+        .chat-item h4 { margin: 0 0 5px 0; color: #333; }
+        .chat-item p { margin: 0; font-size: 12px; color: #666; }
+        .badge { display: inline-block; background: #e74c3c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-top: 5px; }
+
+        /* Area Balas Chat */
+        .main-chat { flex: 1; display: flex; flex-direction: column; background: #e5ddd5; }
+        .chat-header { padding: 15px; background: #fff; border-bottom: 1px solid #ddd; font-weight: bold; }
+        #admin-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 65%; padding: 10px 14px; border-radius: 10px; font-size: 14px; }
+        .msg.admin { background: #dcf8c6; align-self: flex-end; }
+        .msg.user { background: #fff; align-self: flex-start; }
+        .msg-info { font-size: 10px; color: #666; margin-bottom: 4px; display: block; }
+
+        .reply-box { display: flex; padding: 15px; background: #f0f0f0; gap: 10px; }
+        .reply-box input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
+        .reply-box button { padding: 12px 25px; background: #27ae60; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">Daftar Pesan Masuk</div>
+    <div id="chat-list"></div>
+</div>
+
+<div class="main-chat">
+    <div class="chat-header" id="active-user-info">Pilih pengguna di sebelah kiri untuk membalas</div>
+    <div id="admin-messages"></div>
+    <div class="reply-box">
+        <input type="text" id="adminInput" placeholder="Ketik balasan Anda..." onkeypress="if(event.key==='Enter') balasPesan()">
+        <button onclick="balasPesan()">Kirim Balasan</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, push, onChildAdded, off } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBX8jmlpVV4k6q8zEjDKBm6TztixpLPpm4",
+        authDomain: "livechat-web-ae35f.firebaseapp.com",
+        databaseURL: "https://livechat-web-ae35f-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "livechat-web-ae35f",
+        storageBucket: "livechat-web-ae35f.firebasestorage.app",
+        messagingSenderId: "301041524735",
+        appId: "1:301041524735:web:cda1c7193f6df225ed11ca",
+        measurementId: "G-P4XXL179JW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    let currentChatId = null;
+    let currentMessagesRef = null;
+
+    const chatsRef = ref(db, 'chats');
+    onValue(chatsRef, (snapshot) => {
+        const chatList = document.getElementById('chat-list');
+        chatList.innerHTML = '';
+        const data = snapshot.val();
+        if (!data) return;
+
+        Object.keys(data).reverse().forEach((sessionId) => {
+            const info = data[sessionId].info;
+            if (!info) return;
+
+            const item = document.createElement('div');
+            item.className = 'chat-item' + (currentChatId === sessionId ? ' active' : '');
+            item.innerHTML = `
+                <h4>${info.username}</h4>
+                <p>${info.gmail}</p>
+                <span class="badge">${info.masalah}</span>
+            `;
+            item.onclick = () => bukaChat(sessionId, info);
+            chatList.appendChild(item);
+        });
+    });
+
+    function bukaChat(sessionId, info) {
+        currentChatId = sessionId;
+        document.getElementById('active-user-info').innerText = `Chat dengan: ${info.username} (${info.gmail}) - Kendala: ${info.masalah}`;
+        
+        const messagesDiv = document.getElementById('admin-messages');
+        messagesDiv.innerHTML = '';
+
+        if (currentMessagesRef) off(currentMessagesRef);
+
+        currentMessagesRef = ref(db, 'chats/' + sessionId + '/messages');
+        onChildAdded(currentMessagesRef, (snapshot) => {
+            const msg = snapshot.val();
+            const div = document.createElement('div');
+            div.className = 'msg ' + (msg.sender === 'admin' ? 'admin' : 'user');
+            
+            const senderName = msg.sender === 'admin' ? 'Admin (Anda)' : info.username;
+            div.innerHTML = `<span class="msg-info">${senderName} • ${msg.time}</span>${msg.text}`;
+            
+            messagesDiv.appendChild(div);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        });
+    }
+
+    window.balasPesan = function() {
+        const input = document.getElementById('adminInput');
+        const text = input.value.trim();
+        if (!text || !currentChatId) return;
+
+        push(ref(db, 'chats/' + currentChatId + '/messages'), {
+            sender: 'admin',
+            text: text,
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+        });
+
+        input.value = '';
+    }
+</script>
+
+</body>
+</html>
