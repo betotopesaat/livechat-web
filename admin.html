@@ -3,42 +3,452 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Admin - Balas Live Chat</title>
+    <title>Panel Admin - Live Chat</title>
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { margin: 0; display: flex; height: 100vh; background: #f0f2f5; }
-        
-        /* Sidebar Daftar Chat */
-        .sidebar { width: 320px; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column; }
-        .sidebar-header { padding: 12px 15px; background: #2c3e50; color: white; font-weight: bold; display: flex; align-items: center; gap: 10px; }
-        .sidebar-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid #27ae60; }
-        #chat-list { flex: 1; overflow-y: auto; }
-        .chat-item { padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.2s; }
-        .chat-item:hover, .chat-item.active { background: #e8f4fd; }
-        .chat-item h4 { margin: 0 0 5px 0; color: #333; }
-        .chat-item p { margin: 0; font-size: 12px; color: #666; }
-        .badge { display: inline-block; background: #e74c3c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-top: 5px; }
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --success-dark: #15803d;
+            --danger: #dc2626;
+            --bg-app: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
 
-        /* Area Balas Chat */
-        .main-chat { flex: 1; display: flex; flex-direction: column; background: #e5ddd5; }
-        .chat-header { padding: 15px; background: #fff; border-bottom: 1px solid #ddd; font-weight: bold; }
-        #admin-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-        
-        .msg-row { display: flex; align-items: flex-end; gap: 8px; }
-        .msg-row.admin { justify-content: flex-end; }
-        .msg-row.user { justify-content: flex-start; }
-        .chat-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #fff; border: 1px solid #ddd; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
 
-        .msg { max-width: 65%; padding: 10px 14px; border-radius: 10px; font-size: 14px; word-wrap: break-word; }
-        .msg.admin { background: #dcf8c6; border-bottom-right-radius: 0; }
-        .msg.user { background: #fff; border-bottom-left-radius: 0; }
-        .msg-info { font-size: 10px; color: #666; margin-bottom: 4px; display: block; }
-        .msg img.chat-photo { max-width: 260px; width: 100%; border-radius: 8px; margin-top: 6px; display: block; cursor: pointer; }
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background: var(--bg-app);
+            color: var(--text-main);
+            overflow: hidden;
+        }
 
-        .reply-box { display: flex; padding: 15px; background: #f0f0f0; gap: 10px; align-items: center; }
-        .reply-box input[type="text"] { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 6px; }
-        .reply-box button { padding: 12px 20px; background: #27ae60; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
-        .upload-btn { background: #6c757d !important; padding: 12px 14px !important; }
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            flex-shrink: 0;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 14px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #22c55e;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title-wrap {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .sidebar-title {
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-sub {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        #chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .chat-item {
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            border: 1px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .chat-item:hover {
+            background: var(--surface-soft);
+            border-color: var(--border);
+        }
+
+        .chat-item.active {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            text-transform: uppercase;
+        }
+
+        .chat-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-item h4 {
+            margin: 0 0 2px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-item p {
+            margin: 0;
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 5px;
+            align-items: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .status-tag {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .status-tag.active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-tag.closed {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        /* Area Chat Utama */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: var(--bg-app);
+        }
+
+        .chat-header {
+            padding: 12px 16px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .header-text {
+            min-width: 0;
+            line-height: 1.35;
+            overflow-wrap: break-word;
+        }
+
+        .delete-btn {
+            background: #fef2f2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: none;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+        }
+
+        #admin-messages {
+            flex: 1;
+            padding: 16px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .msg-row.admin {
+            justify-content: flex-end;
+        }
+
+        .msg-row.user {
+            justify-content: flex-start;
+        }
+
+        .msg-row.system {
+            justify-content: center;
+        }
+
+        .chat-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 1px solid var(--border);
+        }
+
+        .msg {
+            max-width: 82%;
+            min-width: 120px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13.5px;
+            line-height: 1.48;
+            overflow-wrap: break-word;
+            word-break: normal;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+
+        .msg.admin {
+            background: #dcfce7;
+            color: #052e16;
+            border: 1px solid #bbf7d0;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg.user {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg.system {
+            max-width: 90%;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            font-size: 12px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: none;
+        }
+
+        .msg-info {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .msg-body {
+            overflow-wrap: break-word;
+        }
+
+        .msg-meta-bottom {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            margin-top: 6px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .read-receipt {
+            white-space: nowrap;
+        }
+
+        .read-receipt.read {
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .msg img.chat-photo {
+            max-width: 240px;
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 6px;
+            display: block;
+            cursor: pointer;
+        }
+
+        .typing-bar {
+            padding: 6px 16px;
+            font-size: 12px;
+            color: var(--primary-dark);
+            background: #eff6ff;
+            border-top: 1px solid #dbeafe;
+            display: none;
+            font-weight: 500;
+        }
+
+        .reply-box {
+            display: flex;
+            padding: 10px 12px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            gap: 8px;
+            align-items: center;
+        }
+
+        .reply-box input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 999px;
+            font-size: 13.5px;
+            background: var(--surface-soft);
+        }
+
+        .reply-box input[type="text"]:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--success);
+        }
+
+        .upload-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .upload-btn:disabled, .reply-btn:disabled, .reply-box input:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .reply-btn {
+            padding: 10px 16px;
+            background: var(--success);
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Responsif khusus layar HP */
+        @media (max-width: 640px) {
+            .sidebar {
+                width: 124px;
+            }
+
+            .sidebar-header {
+                padding: 10px 8px;
+                gap: 6px;
+            }
+
+            .sidebar-avatar {
+                width: 28px;
+                height: 28px;
+            }
+
+            .sidebar-title {
+                font-size: 12px;
+            }
+
+            .sidebar-sub {
+                display: none;
+            }
+
+            .chat-item {
+                padding: 8px 6px;
+                gap: 6px;
+            }
+
+            .user-avatar {
+                display: none;
+            }
+
+            .msg {
+                max-width: 92%;
+                padding: 10px 12px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -46,28 +456,36 @@
 <div class="sidebar">
     <div class="sidebar-header">
         <img id="sidebarAdminAvatar" class="sidebar-avatar" alt="Admin">
-        <span>Daftar Pesan Masuk</span>
+        <div class="sidebar-title-wrap">
+            <span class="sidebar-title">CS Admin</span>
+            <span class="sidebar-sub">Daftar pesan masuk</span>
+        </div>
     </div>
     <div id="chat-list"></div>
 </div>
 
 <div class="main-chat">
-    <div class="chat-header" id="active-user-info">Pilih pengguna di sebelah kiri untuk membalas</div>
+    <div class="chat-header">
+        <span class="header-text" id="active-user-info">Pilih pengguna di sebelah kiri untuk mulai membalas</span>
+        <button class="delete-btn" id="hapusSesiBtn" onclick="hapusSesiAktif()">Hapus</button>
+    </div>
     <div id="admin-messages"></div>
+    <div class="typing-bar" id="userTypingBar">Member sedang mengetik...</div>
     <div class="reply-box">
         <input type="file" id="adminFotoInput" accept="image/*" style="display: none;" onchange="kirimFotoAdmin(event)">
-        <button type="button" class="upload-btn" title="Kirim Foto" onclick="document.getElementById('adminFotoInput').click()">📷</button>
-        <input type="text" id="adminInput" placeholder="Ketik balasan Anda..." onkeypress="if(event.key==='Enter') balasPesan()">
-        <button onclick="balasPesan()">Kirim Balasan</button>
+        <button type="button" class="upload-btn" id="adminFotoBtn" title="Kirim Foto" onclick="document.getElementById('adminFotoInput').click()">📷</button>
+        <input type="text" id="adminInput" placeholder="Ketik balasan Anda..." oninput="adminMengetik()" onkeypress="if(event.key==='Enter') balasPesan()">
+        <button class="reply-btn" id="adminKirimBtn" onclick="balasPesan()">Kirim</button>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue, push, onChildAdded, off } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, push, set, update, remove, off } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const ADMIN_AVATAR = "https://cdn.phototourl.com/member/2026-11-29-394e245c-d8b0-480f-b4d9-dd12c5fbf923.jpg";
-    const FALLBACK_AVATAR = "https://ui-avatars.com/api/?name=CS&background=0d6efd&color=fff&size=128";
+    const FALLBACK_AVATAR = "https://ui-avatars.com/api/?name=CS&background=2563eb&color=fff&size=128";
+    const AUTO_CLOSE_MS = 10 * 60 * 1000;
 
     document.getElementById('sidebarAdminAvatar').src = ADMIN_AVATAR;
     document.getElementById('sidebarAdminAvatar').onerror = function() {
@@ -88,7 +506,44 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     let currentChatId = null;
+    let currentInfo = null;
     let currentMessagesRef = null;
+    let currentTypingRef = null;
+    let currentInfoRef = null;
+    let adminTypingTimeout = null;
+    let renderedAdminMsgs = {};
+
+    function formatWaktu() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setReplyDisabled(disabled) {
+        document.getElementById('adminInput').disabled = disabled;
+        document.getElementById('adminKirimBtn').disabled = disabled;
+        document.getElementById('adminFotoBtn').disabled = disabled;
+        document.getElementById('adminInput').placeholder = disabled
+            ? 'Sesi chat ditutup (10 menit)'
+            : 'Ketik balasan Anda...';
+    }
+
+    window.hapusSesiAktif = function() {
+        if (!currentChatId) return;
+        if (!confirm("Hapus riwayat sesi chat ini?")) return;
+
+        const targetId = currentChatId;
+        if (currentMessagesRef) off(currentMessagesRef);
+        if (currentTypingRef) off(currentTypingRef);
+        if (currentInfoRef) off(currentInfoRef);
+
+        remove(ref(db, 'chats/' + targetId));
+
+        currentChatId = null;
+        currentInfo = null;
+        document.getElementById('active-user-info').innerText = 'Pilih pengguna di sebelah kiri untuk mulai membalas';
+        document.getElementById('admin-messages').innerHTML = '';
+        document.getElementById('hapusSesiBtn').style.display = 'none';
+        document.getElementById('userTypingBar').style.display = 'none';
+    }
 
     const chatsRef = ref(db, 'chats');
     onValue(chatsRef, (snapshot) => {
@@ -101,12 +556,36 @@
             const info = data[sessionId].info;
             if (!info) return;
 
+            if (info.status !== 'closed' && info.lastActivity && (Date.now() - info.lastActivity >= AUTO_CLOSE_MS)) {
+                update(ref(db, 'chats/' + sessionId + '/info'), {
+                    status: 'closed',
+                    closedAt: Date.now()
+                });
+                push(ref(db, 'chats/' + sessionId + '/messages'), {
+                    sender: 'system',
+                    text: 'Sesi chat ditutup otomatis karena tidak ada respon selama 10 menit.',
+                    time: formatWaktu()
+                });
+                info.status = 'closed';
+            }
+
+            const initial = (info.username || 'U').charAt(0);
+            const isClosed = info.status === 'closed';
+            const statusClass = isClosed ? 'status-tag closed' : 'status-tag active';
+            const statusLabel = isClosed ? 'Ditutup' : 'Aktif';
+
             const item = document.createElement('div');
             item.className = 'chat-item' + (currentChatId === sessionId ? ' active' : '');
             item.innerHTML = `
-                <h4>${info.username}</h4>
-                <p>${info.gmail}</p>
-                <span class="badge">${info.masalah}</span>
+                <div class="user-avatar">${initial}</div>
+                <div class="chat-meta">
+                    <h4>${info.username}</h4>
+                    <p>${info.gmail}</p>
+                    <div class="badge-row">
+                        <span class="badge">${info.masalah}</span>
+                        <span class="${statusClass}">${statusLabel}</span>
+                    </div>
+                </div>
             `;
             item.onclick = () => bukaChat(sessionId, info);
             chatList.appendChild(item);
@@ -115,60 +594,152 @@
 
     function bukaChat(sessionId, info) {
         currentChatId = sessionId;
-        document.getElementById('active-user-info').innerText = `Chat dengan: ${info.username} (${info.gmail}) - Kendala: ${info.masalah}`;
-        
+        currentInfo = info;
+        renderedAdminMsgs = {};
+        document.getElementById('hapusSesiBtn').style.display = 'inline-block';
+
+        const isClosed = info.status === 'closed';
+        document.getElementById('active-user-info').innerText =
+            `${info.username} (${info.gmail}) • ${info.masalah}${isClosed ? ' [Ditutup]' : ' [Aktif]'}`;
+        setReplyDisabled(isClosed);
+
         const messagesDiv = document.getElementById('admin-messages');
         messagesDiv.innerHTML = '';
 
         if (currentMessagesRef) off(currentMessagesRef);
+        if (currentTypingRef) off(currentTypingRef);
+        if (currentInfoRef) off(currentInfoRef);
+
+        currentInfoRef = ref(db, 'chats/' + sessionId + '/info');
+        onValue(currentInfoRef, (snap) => {
+            const latestInfo = snap.val();
+            if (!latestInfo) return;
+            currentInfo = latestInfo;
+            const closedNow = latestInfo.status === 'closed';
+            document.getElementById('active-user-info').innerText =
+                `${latestInfo.username} (${latestInfo.gmail}) • ${latestInfo.masalah}${closedNow ? ' [Ditutup]' : ' [Aktif]'}`;
+            setReplyDisabled(closedNow);
+            if (closedNow) {
+                document.getElementById('userTypingBar').style.display = 'none';
+            }
+        });
+
+        currentTypingRef = ref(db, 'chats/' + sessionId + '/typing/user');
+        onValue(currentTypingRef, (snap) => {
+            const isUserTyping = Boolean(snap.val());
+            const closedNow = currentInfo && currentInfo.status === 'closed';
+            document.getElementById('userTypingBar').style.display = (isUserTyping && !closedNow) ? 'block' : 'none';
+        });
 
         currentMessagesRef = ref(db, 'chats/' + sessionId + '/messages');
-        onChildAdded(currentMessagesRef, (snapshot) => {
-            const msg = snapshot.val();
-            const isAdmin = msg.sender === 'admin';
+        onValue(currentMessagesRef, (snapshot) => {
+            const allMsgs = snapshot.val();
+            if (!allMsgs) return;
 
-            const row = document.createElement('div');
-            row.className = 'msg-row ' + (isAdmin ? 'admin' : 'user');
+            let adaBaru = false;
 
-            let avatarHtml = '';
-            if (isAdmin) {
-                avatarHtml = `<img src="${ADMIN_AVATAR}" onerror="this.src='${FALLBACK_AVATAR}'" class="chat-avatar" alt="Admin (Anda)">`;
+            Object.keys(allMsgs).forEach((msgKey) => {
+                const msg = allMsgs[msgKey];
+
+                if (msg.sender === 'user' && !msg.readByAdmin) {
+                    update(ref(db, 'chats/' + sessionId + '/messages/' + msgKey), {
+                        readByAdmin: true
+                    });
+                }
+
+                if (!renderedAdminMsgs[msgKey]) {
+                    adaBaru = true;
+                    const row = document.createElement('div');
+
+                    if (msg.sender === 'system') {
+                        row.className = 'msg-row system';
+                        const div = document.createElement('div');
+                        div.className = 'msg system';
+                        div.innerHTML = `<div class="msg-body">${msg.text}</div><div class="msg-meta-bottom"><span>${msg.time}</span></div>`;
+                        row.appendChild(div);
+                    } else {
+                        const isAdmin = msg.sender === 'admin';
+                        row.className = 'msg-row ' + (isAdmin ? 'admin' : 'user');
+
+                        const div = document.createElement('div');
+                        div.className = 'msg ' + (isAdmin ? 'admin' : 'user');
+
+                        const senderName = isAdmin ? 'Admin (Anda)' : (currentInfo ? currentInfo.username : 'Member');
+                        let isiPesan = `<span class="msg-info">${senderName}</span>`;
+                        if (msg.text) {
+                            isiPesan += `<div class="msg-body">${msg.text}</div>`;
+                        }
+                        if (msg.image) {
+                            isiPesan += `<img src="${msg.image}" class="chat-photo" alt="Foto chat" onclick="window.open(this.src)">`;
+                        }
+
+                        const isRead = isAdmin ? Boolean(msg.readByUser) : true;
+                        const receiptText = isAdmin ? (isRead ? '✓✓ Dibaca' : '✓ Terkirim') : '✓✓ Dibaca';
+                        const receiptClass = isRead ? 'read-receipt read' : 'read-receipt';
+
+                        isiPesan += `
+                            <div class="msg-meta-bottom">
+                                <span>${msg.time}</span>
+                                <span id="admin_receipt_${msgKey}" class="${receiptClass}">${receiptText}</span>
+                            </div>
+                        `;
+
+                        div.innerHTML = isiPesan;
+                        row.appendChild(div);
+
+                        if (isAdmin) {
+                            const avatarImg = document.createElement('img');
+                            avatarImg.src = ADMIN_AVATAR;
+                            avatarImg.onerror = function() { this.src = FALLBACK_AVATAR; };
+                            avatarImg.className = 'chat-avatar';
+                            avatarImg.alt = 'Admin (Anda)';
+                            row.appendChild(avatarImg);
+                        }
+                    }
+
+                    messagesDiv.appendChild(row);
+                    renderedAdminMsgs[msgKey] = true;
+                } else {
+                    const receiptEl = document.getElementById('admin_receipt_' + msgKey);
+                    if (receiptEl && msg.sender === 'admin' && msg.readByUser) {
+                        receiptEl.innerText = '✓✓ Dibaca';
+                        receiptEl.classList.add('read');
+                    }
+                }
+            });
+
+            if (adaBaru) {
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
             }
-
-            const div = document.createElement('div');
-            div.className = 'msg ' + (isAdmin ? 'admin' : 'user');
-            
-            const senderName = isAdmin ? 'Admin (Anda)' : info.username;
-            let isiPesan = `<span class="msg-info">${senderName} • ${msg.time}</span>`;
-            if (msg.text) {
-                isiPesan += `<div>${msg.text}</div>`;
-            }
-            if (msg.image) {
-                isiPesan += `<img src="${msg.image}" class="chat-photo" alt="Foto chat" onclick="window.open(this.src)">`;
-            }
-
-            div.innerHTML = isiPesan;
-            if (isAdmin) {
-                row.appendChild(div);
-                row.innerHTML += avatarHtml;
-            } else {
-                row.appendChild(div);
-            }
-
-            messagesDiv.appendChild(row);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
         });
+    }
+
+    window.adminMengetik = function() {
+        if (!currentChatId || (currentInfo && currentInfo.status === 'closed')) return;
+        set(ref(db, 'chats/' + currentChatId + '/typing/admin'), true);
+
+        if (adminTypingTimeout) clearTimeout(adminTypingTimeout);
+        adminTypingTimeout = setTimeout(() => {
+            set(ref(db, 'chats/' + currentChatId + '/typing/admin'), false);
+        }, 1500);
     }
 
     window.balasPesan = function() {
         const input = document.getElementById('adminInput');
         const text = input.value.trim();
-        if (!text || !currentChatId) return;
+        if (!text || !currentChatId || (currentInfo && currentInfo.status === 'closed')) return;
+
+        set(ref(db, 'chats/' + currentChatId + '/typing/admin'), false);
 
         push(ref(db, 'chats/' + currentChatId + '/messages'), {
             sender: 'admin',
             text: text,
-            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            time: formatWaktu(),
+            readByUser: false
+        });
+
+        update(ref(db, 'chats/' + currentChatId + '/info'), {
+            lastActivity: Date.now()
         });
 
         input.value = '';
@@ -176,7 +747,7 @@
 
     window.kirimFotoAdmin = function(event) {
         const file = event.target.files[0];
-        if (!file || !currentChatId) return;
+        if (!file || !currentChatId || (currentInfo && currentInfo.status === 'closed')) return;
 
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -203,7 +774,12 @@
                     sender: 'admin',
                     text: '',
                     image: compressedBase64,
-                    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+                    time: formatWaktu(),
+                    readByUser: false
+                });
+
+                update(ref(db, 'chats/' + currentChatId + '/info'), {
+                    lastActivity: Date.now()
                 });
             };
             img.src = e.target.result;
