@@ -7,6 +7,7 @@
     <style>
         :root {
             --primary: #2563eb;
+            --primary-dark: #1d4ed8;
             --success: #16a34a;
             --success-dark: #15803d;
             --danger: #dc2626;
@@ -58,6 +59,7 @@
             object-fit: cover;
             border: 2px solid #22c55e;
             flex-shrink: 0;
+            background: #ffffff;
         }
 
         .sidebar-title-wrap {
@@ -77,6 +79,9 @@
         .sidebar-sub {
             font-size: 11px;
             color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         #chat-list {
@@ -194,7 +199,7 @@
         }
 
         .chat-header {
-            padding: 12px 16px;
+            padding: 12px 14px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
             font-weight: 600;
@@ -210,6 +215,48 @@
             min-width: 0;
             line-height: 1.35;
             overflow-wrap: break-word;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+
+        .profile-btn {
+            background: #f8fafc;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .profile-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .notif-btn {
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .notif-btn.enabled {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
         }
 
         .delete-btn {
@@ -411,10 +458,131 @@
             flex-shrink: 0;
         }
 
-        /* Responsif khusus layar HP */
+        /* Modal Pengaturan Profil Agent */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .close-x {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .preview-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 14px;
+        }
+
+        .preview-avatar {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .modal-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .modal-group label {
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .modal-group input[type="text"] {
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 13.5px;
+            background: var(--surface-soft);
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-secondary {
+            background: var(--surface-soft);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
         @media (max-width: 640px) {
             .sidebar {
-                width: 124px;
+                width: 116px;
             }
 
             .sidebar-header {
@@ -455,10 +623,10 @@
 
 <div class="sidebar">
     <div class="sidebar-header">
-        <img id="sidebarAdminAvatar" class="sidebar-avatar" alt="Admin">
+        <img id="sidebarAdminAvatar" class="sidebar-avatar" alt="Agent">
         <div class="sidebar-title-wrap">
-            <span class="sidebar-title">CS Admin</span>
-            <span class="sidebar-sub">Daftar pesan masuk</span>
+            <span class="sidebar-title" id="sidebarAgentName">Admin CS</span>
+            <span class="sidebar-sub">Panel live chat</span>
         </div>
     </div>
     <div id="chat-list"></div>
@@ -467,7 +635,11 @@
 <div class="main-chat">
     <div class="chat-header">
         <span class="header-text" id="active-user-info">Pilih pengguna di sebelah kiri untuk mulai membalas</span>
-        <button class="delete-btn" id="hapusSesiBtn" onclick="hapusSesiAktif()">Hapus</button>
+        <div class="header-actions">
+            <button class="profile-btn" onclick="bukaModalProfil()">👤 Profil Agent</button>
+            <button class="notif-btn" id="notifBtn" onclick="mintaIzinNotif()">🔔 Notif</button>
+            <button class="delete-btn" id="hapusSesiBtn" onclick="hapusSesiAktif()">Hapus</button>
+        </div>
     </div>
     <div id="admin-messages"></div>
     <div class="typing-bar" id="userTypingBar">Member sedang mengetik...</div>
@@ -479,17 +651,55 @@
     </div>
 </div>
 
+<!-- MODAL PENGATURAN NAMA & FOTO PROFIL AGENT -->
+<div class="modal-backdrop" id="profilModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3>Pengaturan Profil Agent</h3>
+            <button class="close-x" onclick="tutupModalProfil()">✕</button>
+        </div>
+
+        <div class="preview-box">
+            <img id="previewAvatarImg" class="preview-avatar" alt="Preview Foto">
+            <div>
+                <div style="font-weight:700;font-size:14px;" id="previewNameText">Admin CS</div>
+                <div style="font-size:11.5px;color:#64748b;">Tampil langsung di chat member & admin</div>
+            </div>
+        </div>
+
+        <div class="modal-group">
+            <label for="agentNameInput">Nama Agent:</label>
+            <input type="text" id="agentNameInput" placeholder="Contoh: Agent Rina / CS Maya" oninput="updatePreviewProfil()">
+        </div>
+
+        <div class="modal-group">
+            <label for="agentAvatarUrlInput">Link Foto Profil (URL) atau Upload Foto:</label>
+            <div class="photo-actions">
+                <input type="text" id="agentAvatarUrlInput" placeholder="https://..." oninput="updatePreviewProfil()">
+                <input type="file" id="agentAvatarFileInput" accept="image/*" style="display:none;" onchange="uploadFotoProfil(event)">
+                <button type="button" class="btn-secondary" onclick="document.getElementById('agentAvatarFileInput').click()">📁 Pilih Foto</button>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="tutupModalProfil()">Batal</button>
+            <button type="button" class="btn-save" onclick="simpanProfilAgent()">Simpan Perubahan</button>
+        </div>
+    </div>
+</div>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, onValue, push, set, update, remove, off } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    const ADMIN_AVATAR = "https://cdn.phototourl.com/member/2026-11-29-394e245c-d8b0-480f-b4d9-dd12c5fbf923.jpg";
+    const DEFAULT_AGENT_NAME = "Admin CS";
+    const DEFAULT_AGENT_AVATAR = "https://cdn.phototourl.com/member/2026-11-29-394e245c-d8b0-480f-b4d9-dd12c5fbf923.jpg";
     const FALLBACK_AVATAR = "https://ui-avatars.com/api/?name=CS&background=2563eb&color=fff&size=128";
     const AUTO_CLOSE_MS = 10 * 60 * 1000;
 
-    document.getElementById('sidebarAdminAvatar').src = ADMIN_AVATAR;
-    document.getElementById('sidebarAdminAvatar').onerror = function() {
-        this.src = FALLBACK_AVATAR;
+    let agentProfile = {
+        name: DEFAULT_AGENT_NAME,
+        avatar: DEFAULT_AGENT_AVATAR
     };
 
     const firebaseConfig = {
@@ -505,6 +715,112 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+
+    function terapkanProfilKeUI() {
+        document.getElementById('sidebarAgentName').innerText = agentProfile.name || DEFAULT_AGENT_NAME;
+        const avatarEl = document.getElementById('sidebarAdminAvatar');
+        avatarEl.src = agentProfile.avatar || DEFAULT_AGENT_AVATAR;
+        avatarEl.onerror = function() {
+            this.src = FALLBACK_AVATAR;
+        };
+
+        document.querySelectorAll('.admin-msg-avatar').forEach((img) => {
+            img.src = agentProfile.avatar || DEFAULT_AGENT_AVATAR;
+            img.onerror = function() {
+                this.src = FALLBACK_AVATAR;
+            };
+        });
+
+        document.querySelectorAll('.admin-sender-label').forEach((el) => {
+            el.innerText = `${agentProfile.name || DEFAULT_AGENT_NAME} (Anda)`;
+        });
+    }
+
+    terapkanProfilKeUI();
+
+    onValue(ref(db, 'agentProfile'), (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+            agentProfile = {
+                name: (val.name || DEFAULT_AGENT_NAME).trim() || DEFAULT_AGENT_NAME,
+                avatar: (val.avatar || DEFAULT_AGENT_AVATAR).trim() || DEFAULT_AGENT_AVATAR
+            };
+            terapkanProfilKeUI();
+        }
+    });
+
+    window.bukaModalProfil = function() {
+        document.getElementById('agentNameInput').value = agentProfile.name;
+        document.getElementById('agentAvatarUrlInput').value = agentProfile.avatar;
+        updatePreviewProfil();
+        document.getElementById('profilModal').classList.add('show');
+    }
+
+    window.tutupModalProfil = function() {
+        document.getElementById('profilModal').classList.remove('show');
+    }
+
+    window.updatePreviewProfil = function() {
+        const nama = document.getElementById('agentNameInput').value.trim() || DEFAULT_AGENT_NAME;
+        const foto = document.getElementById('agentAvatarUrlInput').value.trim() || DEFAULT_AGENT_AVATAR;
+        document.getElementById('previewNameText').innerText = nama;
+        const prevImg = document.getElementById('previewAvatarImg');
+        prevImg.src = foto;
+        prevImg.onerror = function() {
+            this.src = FALLBACK_AVATAR;
+        };
+    }
+
+    window.uploadFotoProfil = function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxSize = 240;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > maxSize) {
+                        height = Math.round((height * maxSize) / width);
+                        width = maxSize;
+                    }
+                } else {
+                    if (height > maxSize) {
+                        width = Math.round((width * maxSize) / height);
+                        height = maxSize;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const base64Avatar = canvas.toDataURL('image/jpeg', 0.8);
+                document.getElementById('agentAvatarUrlInput').value = base64Avatar;
+                updatePreviewProfil();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+    }
+
+    window.simpanProfilAgent = function() {
+        const nama = document.getElementById('agentNameInput').value.trim() || DEFAULT_AGENT_NAME;
+        const foto = document.getElementById('agentAvatarUrlInput').value.trim() || DEFAULT_AGENT_AVATAR;
+
+        agentProfile = { name: nama, avatar: foto };
+        set(ref(db, 'agentProfile'), agentProfile);
+        terapkanProfilKeUI();
+        tutupModalProfil();
+    }
+
     let currentChatId = null;
     let currentInfo = null;
     let currentMessagesRef = null;
@@ -512,6 +828,91 @@
     let currentInfoRef = null;
     let adminTypingTimeout = null;
     let renderedAdminMsgs = {};
+
+    let isInitialLoad = true;
+    const knownSessions = {};
+    const notifiedMessages = {};
+    let audioCtx = null;
+
+    function updateNotifButtonUI() {
+        const btn = document.getElementById('notifBtn');
+        if (!('Notification' in window)) {
+            btn.innerText = '🔔 Suara Aktif';
+            btn.classList.add('enabled');
+            return;
+        }
+        if (Notification.permission === 'granted') {
+            btn.innerText = '🔔 Notif Aktif';
+            btn.classList.add('enabled');
+        } else {
+            btn.innerText = '🔔 Notif';
+            btn.classList.remove('enabled');
+        }
+    }
+
+    window.mintaIzinNotif = async function() {
+        mainkanSuaraNotif(880, 0.14);
+        if (!('Notification' in window)) {
+            alert("Browser ini tidak mendukung pop-up notifikasi, tetapi suara notifikasi tetap aktif.");
+            return;
+        }
+        if (Notification.permission === 'granted') {
+            new Notification('Live Chat Admin', {
+                body: 'Notifikasi browser sudah aktif!',
+                icon: agentProfile.avatar
+            });
+            updateNotifButtonUI();
+            return;
+        }
+        const permission = await Notification.requestPermission();
+        updateNotifButtonUI();
+        if (permission === 'granted') {
+            new Notification('Live Chat Admin', {
+                body: 'Anda akan menerima notifikasi saat member baru masuk atau membalas chat.',
+                icon: agentProfile.avatar
+            });
+        }
+    }
+
+    function mainkanSuaraNotif(freq = 784, durasi = 0.18) {
+        try {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durasi);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + durasi);
+        } catch (err) {}
+    }
+
+    function kirimNotifBrowser(judul, isi) {
+        mainkanSuaraNotif(880, 0.2);
+        if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+                const notif = new Notification(judul, {
+                    body: isi,
+                    icon: agentProfile.avatar
+                });
+                notif.onclick = function() {
+                    window.focus();
+                    this.close();
+                };
+            } catch (err) {}
+        }
+    }
+
+    updateNotifButtonUI();
 
     function formatWaktu() {
         return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -550,11 +951,42 @@
         const chatList = document.getElementById('chat-list');
         chatList.innerHTML = '';
         const data = snapshot.val();
-        if (!data) return;
+        if (!data) {
+            isInitialLoad = false;
+            return;
+        }
 
         Object.keys(data).reverse().forEach((sessionId) => {
-            const info = data[sessionId].info;
+            const sessionObj = data[sessionId];
+            const info = sessionObj.info;
             if (!info) return;
+
+            if (!knownSessions[sessionId]) {
+                knownSessions[sessionId] = true;
+                if (!isInitialLoad) {
+                    kirimNotifBrowser(
+                        `Member Baru: ${info.username || 'Pengguna'}`,
+                        `Kendala: ${info.masalah || 'Umum'} (${info.gmail || ''})`
+                    );
+                }
+            }
+
+            if (sessionObj.messages) {
+                Object.keys(sessionObj.messages).forEach((msgKey) => {
+                    const m = sessionObj.messages[msgKey];
+                    const fullMsgId = sessionId + '_' + msgKey;
+                    if (!notifiedMessages[fullMsgId]) {
+                        notifiedMessages[fullMsgId] = true;
+                        if (!isInitialLoad && m.sender === 'user') {
+                            const previewText = m.image ? 'Mengirim foto 📷' : (m.text || 'Pesan baru');
+                            kirimNotifBrowser(
+                                `Pesan dari ${info.username || 'Member'}`,
+                                previewText
+                            );
+                        }
+                    }
+                });
+            }
 
             if (info.status !== 'closed' && info.lastActivity && (Date.now() - info.lastActivity >= AUTO_CLOSE_MS)) {
                 update(ref(db, 'chats/' + sessionId + '/info'), {
@@ -590,6 +1022,8 @@
             item.onclick = () => bukaChat(sessionId, info);
             chatList.appendChild(item);
         });
+
+        isInitialLoad = false;
     });
 
     function bukaChat(sessionId, info) {
@@ -664,7 +1098,9 @@
                         const div = document.createElement('div');
                         div.className = 'msg ' + (isAdmin ? 'admin' : 'user');
 
-                        const senderName = isAdmin ? 'Admin (Anda)' : (currentInfo ? currentInfo.username : 'Member');
+                        const senderName = isAdmin
+                            ? `<span class="admin-sender-label">${agentProfile.name} (Anda)</span>`
+                            : (currentInfo ? currentInfo.username : 'Member');
                         let isiPesan = `<span class="msg-info">${senderName}</span>`;
                         if (msg.text) {
                             isiPesan += `<div class="msg-body">${msg.text}</div>`;
@@ -689,10 +1125,10 @@
 
                         if (isAdmin) {
                             const avatarImg = document.createElement('img');
-                            avatarImg.src = ADMIN_AVATAR;
+                            avatarImg.src = agentProfile.avatar || DEFAULT_AGENT_AVATAR;
                             avatarImg.onerror = function() { this.src = FALLBACK_AVATAR; };
-                            avatarImg.className = 'chat-avatar';
-                            avatarImg.alt = 'Admin (Anda)';
+                            avatarImg.className = 'chat-avatar admin-msg-avatar';
+                            avatarImg.alt = agentProfile.name;
                             row.appendChild(avatarImg);
                         }
                     }
