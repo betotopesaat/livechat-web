@@ -221,7 +221,7 @@
         }
 
         .msg {
-            max-width: 76%;
+            max-width: 78%;
             padding: 11px 14px;
             border-radius: 16px;
             font-size: 14px;
@@ -377,11 +377,11 @@
 <div class="chat-container">
     <div class="header">
         <div class="header-avatar-wrap">
-            <img id="headerAdminAvatar" class="header-avatar" alt="Foto Admin">
+            <img id="headerAdminAvatar" class="header-avatar" alt="Foto Agent">
             <span class="online-dot"></span>
         </div>
         <div class="header-info">
-            <span class="header-title">Customer Service</span>
+            <span class="header-title" id="headerAgentName">Customer Service</span>
             <span class="header-status" id="headerStatusText">● Online • Sesi aktif 10 menit tanpa respon</span>
         </div>
     </div>
@@ -419,7 +419,7 @@
     <!-- TAMPILAN LIVE CHAT -->
     <div id="chat-section">
         <div id="messages"></div>
-        <div class="typing-bar" id="adminTypingBar">Admin sedang mengetik...</div>
+        <div class="typing-bar" id="adminTypingBar">Agent sedang mengetik...</div>
         <div class="closed-banner" id="closedBanner">
             <span>Chat ditutup otomatis karena tidak ada respon selama 10 menit.</span>
             <button class="reopen-btn" onclick="mulaiSesiBaru()">Chat Baru</button>
@@ -438,13 +438,14 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, push, onChildAdded, onValue, set, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    const ADMIN_AVATAR = "https://cdn.phototourl.com/member/2026-11-29-394e245c-d8b0-480f-b4d9-dd12c5fbf923.jpg";
+    const DEFAULT_AGENT_NAME = "Admin CS";
+    const DEFAULT_AGENT_AVATAR = "https://cdn.phototourl.com/member/2026-11-29-394e245c-d8b0-480f-b4d9-dd12c5fbf923.jpg";
     const FALLBACK_AVATAR = "https://ui-avatars.com/api/?name=CS&background=2563eb&color=fff&size=128";
-    const AUTO_CLOSE_MS = 10 * 60 * 1000; // 10 menit
+    const AUTO_CLOSE_MS = 10 * 60 * 1000;
 
-    document.getElementById('headerAdminAvatar').src = ADMIN_AVATAR;
-    document.getElementById('headerAdminAvatar').onerror = function() {
-        this.src = FALLBACK_AVATAR;
+    let agentProfile = {
+        name: DEFAULT_AGENT_NAME,
+        avatar: DEFAULT_AGENT_AVATAR
     };
 
     const firebaseConfig = {
@@ -460,6 +461,42 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+
+    function terapkanProfilAgent() {
+        document.getElementById('headerAgentName').innerText = agentProfile.name || DEFAULT_AGENT_NAME;
+        document.getElementById('adminTypingBar').innerText = `${agentProfile.name || DEFAULT_AGENT_NAME} sedang mengetik...`;
+
+        const headerAvatar = document.getElementById('headerAdminAvatar');
+        headerAvatar.src = agentProfile.avatar || DEFAULT_AGENT_AVATAR;
+        headerAvatar.onerror = function() {
+            this.src = FALLBACK_AVATAR;
+        };
+
+        document.querySelectorAll('.admin-bubble-avatar').forEach((img) => {
+            img.src = agentProfile.avatar || DEFAULT_AGENT_AVATAR;
+            img.onerror = function() {
+                this.src = FALLBACK_AVATAR;
+            };
+        });
+
+        document.querySelectorAll('.admin-bubble-sender').forEach((el) => {
+            el.innerText = agentProfile.name || DEFAULT_AGENT_NAME;
+        });
+    }
+
+    terapkanProfilAgent();
+
+    onValue(ref(db, 'agentProfile'), (snapshot) => {
+        const val = snapshot.val();
+        if (val) {
+            agentProfile = {
+                name: (val.name || DEFAULT_AGENT_NAME).trim() || DEFAULT_AGENT_NAME,
+                avatar: (val.avatar || DEFAULT_AGENT_AVATAR).trim() || DEFAULT_AGENT_AVATAR
+            };
+            terapkanProfilAgent();
+        }
+    });
+
     let sessionId = null;
     let isChatClosed = false;
     let typingTimeout = null;
@@ -638,13 +675,11 @@
     }
 
     function dengarkanStatusAdmin() {
-        // Pantau status mengetik admin
         onValue(ref(db, 'chats/' + sessionId + '/typing/admin'), (snapshot) => {
             const isAdminTyping = Boolean(snapshot.val());
             document.getElementById('adminTypingBar').style.display = (isAdminTyping && !isChatClosed) ? 'block' : 'none';
         });
 
-        // Pantau status tutup chat dari sisi admin / timer
         onValue(ref(db, 'chats/' + sessionId + '/info'), (snapshot) => {
             const info = snapshot.val();
             if (!info) return;
@@ -668,7 +703,6 @@
             Object.keys(allMsgs).forEach((msgKey) => {
                 const data = allMsgs[msgKey];
 
-                // Tandai pesan dari admin sebagai sudah dibaca oleh member
                 if (data.sender === 'admin' && !data.readByUser) {
                     update(ref(db, 'chats/' + sessionId + '/messages/' + msgKey), {
                         readByUser: true
@@ -691,13 +725,15 @@
 
                         let avatarHtml = '';
                         if (!isUser) {
-                            avatarHtml = `<img src="${ADMIN_AVATAR}" onerror="this.src='${FALLBACK_AVATAR}'" class="chat-avatar" alt="Admin CS">`;
+                            avatarHtml = `<img src="${agentProfile.avatar || DEFAULT_AGENT_AVATAR}" onerror="this.src='${FALLBACK_AVATAR}'" class="chat-avatar admin-bubble-avatar" alt="${agentProfile.name}">`;
                         }
 
                         const div = document.createElement('div');
                         div.className = 'msg ' + (isUser ? 'user' : 'admin');
 
-                        const senderName = isUser ? 'Anda' : 'Admin CS';
+                        const senderName = isUser
+                            ? 'Anda'
+                            : `<span class="admin-bubble-sender">${agentProfile.name || DEFAULT_AGENT_NAME}</span>`;
                         let isiPesan = `<span class="msg-info">${senderName}</span>`;
                         if (data.text) {
                             isiPesan += `<div>${data.text}</div>`;
@@ -725,12 +761,10 @@
                     messagesDiv.appendChild(row);
                     renderedMessages[msgKey] = true;
 
-                    // Jika pesan baru datang dan sesi belum ditutup, reset timer 10 menit
                     if (!isChatClosed && data.sender !== 'system') {
                         resetInactivityTimer();
                     }
                 } else {
-                    // Perbarui tanda dibaca jika berubah
                     const receiptEl = document.getElementById('receipt_' + msgKey);
                     if (receiptEl) {
                         const isRead = data.sender === 'user' ? Boolean(data.readByAdmin) : Boolean(data.readByUser);
