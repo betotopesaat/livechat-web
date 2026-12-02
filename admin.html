@@ -24,37 +24,55 @@
             font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
-        body {
+        html, body {
             margin: 0;
-            display: flex;
-            height: 100vh;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
             background: var(--bg-app);
             color: var(--text-main);
             overflow: hidden;
         }
 
+        body {
+            display: flex;
+        }
+
         /* Sidebar */
         .sidebar {
-            width: 300px;
+            width: 290px;
             flex-shrink: 0;
             background: var(--surface);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
+            height: 100%;
+            min-height: 0;
         }
 
         .sidebar-header {
-            padding: 14px;
+            padding: 12px;
             background: linear-gradient(135deg, #0f172a, #1e293b);
             color: #ffffff;
             display: flex;
             align-items: center;
-            gap: 10px;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-profile-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+            cursor: pointer;
         }
 
         .sidebar-avatar {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid #22c55e;
@@ -70,22 +88,42 @@
 
         .sidebar-title {
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13.5px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .sidebar-sub {
-            font-size: 11px;
+            font-size: 10.5px;
             color: #94a3b8;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
+        .settings-btn {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 8px;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
         #chat-list {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             padding: 8px;
             display: flex;
@@ -94,7 +132,7 @@
         }
 
         .chat-item {
-            padding: 10px;
+            padding: 9px 10px;
             border-radius: 12px;
             cursor: pointer;
             display: flex;
@@ -195,68 +233,46 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
+            min-height: 0;
+            height: 100%;
             background: var(--bg-app);
+            overflow: hidden;
         }
 
         .chat-header {
-            padding: 12px 14px;
+            padding: 10px 12px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
-            font-weight: 600;
-            font-size: 13px;
-            color: var(--text-main);
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-        }
-
-        .header-text {
-            min-width: 0;
-            line-height: 1.35;
-            overflow-wrap: break-word;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 6px;
             flex-shrink: 0;
-            flex-wrap: wrap;
         }
 
-        .profile-btn {
-            background: #f8fafc;
+        .header-user-detail {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .header-user-name {
+            font-weight: 700;
+            font-size: 13.5px;
             color: var(--text-main);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .profile-btn:hover {
-            background: #e2e8f0;
-        }
-
-        .notif-btn {
-            background: #eff6ff;
-            color: var(--primary);
-            border: 1px solid #bfdbfe;
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: 11.5px;
-            font-weight: 600;
-            cursor: pointer;
+        .header-user-sub {
+            font-size: 11px;
+            color: var(--text-muted);
             white-space: nowrap;
-        }
-
-        .notif-btn.enabled {
-            background: #dcfce7;
-            color: #15803d;
-            border-color: #bbf7d0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
         }
 
         .delete-btn {
@@ -270,6 +286,7 @@
             cursor: pointer;
             flex-shrink: 0;
             display: none;
+            white-space: nowrap;
         }
 
         .delete-btn:hover {
@@ -278,7 +295,8 @@
 
         #admin-messages {
             flex: 1;
-            padding: 16px 14px;
+            min-height: 0;
+            padding: 14px 12px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -305,8 +323,8 @@
         }
 
         .chat-avatar {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
@@ -315,14 +333,14 @@
         }
 
         .msg {
-            max-width: 82%;
-            min-width: 120px;
-            padding: 10px 14px;
+            max-width: 84%;
+            min-width: 110px;
+            padding: 10px 12px;
             border-radius: 16px;
-            font-size: 13.5px;
-            line-height: 1.48;
+            font-size: 13px;
+            line-height: 1.45;
             overflow-wrap: break-word;
-            word-break: normal;
+            word-break: break-word;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
         }
 
@@ -341,7 +359,7 @@
         }
 
         .msg.system {
-            max-width: 90%;
+            max-width: 92%;
             background: #fef3c7;
             color: #92400e;
             border: 1px solid #fde68a;
@@ -352,7 +370,7 @@
         }
 
         .msg-info {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 600;
             color: var(--text-muted);
             margin-bottom: 4px;
@@ -368,7 +386,7 @@
             justify-content: flex-end;
             align-items: center;
             gap: 6px;
-            font-size: 10.5px;
+            font-size: 10px;
             margin-top: 6px;
             color: var(--text-muted);
             white-space: nowrap;
@@ -384,7 +402,7 @@
         }
 
         .msg img.chat-photo {
-            max-width: 240px;
+            max-width: 220px;
             width: 100%;
             border-radius: 10px;
             margin-top: 6px;
@@ -393,31 +411,33 @@
         }
 
         .typing-bar {
-            padding: 6px 16px;
-            font-size: 12px;
+            padding: 6px 14px;
+            font-size: 11.5px;
             color: var(--primary-dark);
             background: #eff6ff;
             border-top: 1px solid #dbeafe;
             display: none;
             font-weight: 500;
+            flex-shrink: 0;
         }
 
         .reply-box {
             display: flex;
-            padding: 10px 12px;
+            padding: 10px;
             background: var(--surface);
             border-top: 1px solid var(--border);
-            gap: 8px;
+            gap: 6px;
             align-items: center;
+            flex-shrink: 0;
         }
 
         .reply-box input[type="text"] {
             flex: 1;
             min-width: 0;
-            padding: 10px 14px;
+            padding: 9px 12px;
             border: 1.5px solid var(--border);
             border-radius: 999px;
-            font-size: 13.5px;
+            font-size: 13px;
             background: var(--surface-soft);
         }
 
@@ -428,12 +448,12 @@
         }
 
         .upload-btn {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             border: 1px solid var(--border);
             background: var(--surface-soft);
-            font-size: 16px;
+            font-size: 15px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -447,18 +467,18 @@
         }
 
         .reply-btn {
-            padding: 10px 16px;
+            padding: 9px 14px;
             background: var(--success);
             color: #ffffff;
             border: none;
             border-radius: 999px;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             flex-shrink: 0;
         }
 
-        /* Modal Pengaturan Profil Agent */
+        /* Modal Pengaturan Admin (Notifikasi & Profil Agent) */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -476,7 +496,7 @@
 
         .modal-card {
             width: 100%;
-            max-width: 390px;
+            max-width: 400px;
             background: var(--surface);
             border-radius: 18px;
             padding: 20px;
@@ -484,12 +504,16 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
+            max-height: 90dvh;
+            overflow-y: auto;
         }
 
         .modal-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
         }
 
         .modal-header h3 {
@@ -505,6 +529,62 @@
             color: var(--text-muted);
         }
 
+        .setting-section-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .notif-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 14px;
+        }
+
+        .notif-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .notif-info strong {
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .notif-info span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .notif-btn {
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .notif-btn.enabled {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+
         .preview-box {
             display: flex;
             align-items: center;
@@ -516,8 +596,8 @@
         }
 
         .preview-avatar {
-            width: 54px;
-            height: 54px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid var(--primary);
@@ -537,6 +617,8 @@
         }
 
         .modal-group input[type="text"] {
+            flex: 1;
+            min-width: 0;
             padding: 10px 12px;
             border: 1.5px solid var(--border);
             border-radius: 10px;
@@ -582,30 +664,40 @@
 
         @media (max-width: 640px) {
             .sidebar {
-                width: 116px;
+                width: 112px;
             }
 
             .sidebar-header {
-                padding: 10px 8px;
-                gap: 6px;
+                padding: 8px 6px;
+                gap: 4px;
+            }
+
+            .sidebar-profile-area {
+                gap: 5px;
             }
 
             .sidebar-avatar {
-                width: 28px;
-                height: 28px;
+                width: 24px;
+                height: 24px;
             }
 
             .sidebar-title {
-                font-size: 12px;
+                font-size: 11px;
             }
 
             .sidebar-sub {
                 display: none;
             }
 
+            .settings-btn {
+                width: 26px;
+                height: 26px;
+                font-size: 12px;
+            }
+
             .chat-item {
                 padding: 8px 6px;
-                gap: 6px;
+                gap: 4px;
             }
 
             .user-avatar {
@@ -613,8 +705,18 @@
             }
 
             .msg {
-                max-width: 92%;
-                padding: 10px 12px;
+                max-width: 90%;
+                padding: 9px 11px;
+            }
+
+            .reply-box {
+                padding: 8px;
+                gap: 5px;
+            }
+
+            .reply-btn {
+                padding: 8px 11px;
+                font-size: 12px;
             }
         }
     </style>
@@ -623,23 +725,25 @@
 
 <div class="sidebar">
     <div class="sidebar-header">
-        <img id="sidebarAdminAvatar" class="sidebar-avatar" alt="Agent">
-        <div class="sidebar-title-wrap">
-            <span class="sidebar-title" id="sidebarAgentName">Admin CS</span>
-            <span class="sidebar-sub">Panel live chat</span>
+        <div class="sidebar-profile-area" onclick="bukaModalPengaturan()" title="Pengaturan Admin">
+            <img id="sidebarAdminAvatar" class="sidebar-avatar" alt="Agent">
+            <div class="sidebar-title-wrap">
+                <span class="sidebar-title" id="sidebarAgentName">Admin CS</span>
+                <span class="sidebar-sub">Pengaturan & Profil</span>
+            </div>
         </div>
+        <button type="button" class="settings-btn" onclick="bukaModalPengaturan()" title="Pengaturan Profil & Notifikasi">⚙️</button>
     </div>
     <div id="chat-list"></div>
 </div>
 
 <div class="main-chat">
     <div class="chat-header">
-        <span class="header-text" id="active-user-info">Pilih pengguna di sebelah kiri untuk mulai membalas</span>
-        <div class="header-actions">
-            <button class="profile-btn" onclick="bukaModalProfil()">👤 Profil Agent</button>
-            <button class="notif-btn" id="notifBtn" onclick="mintaIzinNotif()">🔔 Notif</button>
-            <button class="delete-btn" id="hapusSesiBtn" onclick="hapusSesiAktif()">Hapus</button>
+        <div class="header-user-detail">
+            <span class="header-user-name" id="active-user-name">Pilih pengguna di kiri</span>
+            <span class="header-user-sub" id="active-user-sub">Klik daftar chat untuk membalas</span>
         </div>
+        <button class="delete-btn" id="hapusSesiBtn" onclick="hapusSesiAktif()">Hapus</button>
     </div>
     <div id="admin-messages"></div>
     <div class="typing-bar" id="userTypingBar">Member sedang mengetik...</div>
@@ -651,19 +755,35 @@
     </div>
 </div>
 
-<!-- MODAL PENGATURAN NAMA & FOTO PROFIL AGENT -->
+<!-- MODAL PENGATURAN ADMIN (NOTIFIKASI & PROFIL AGENT) -->
 <div class="modal-backdrop" id="profilModal">
     <div class="modal-card">
         <div class="modal-header">
-            <h3>Pengaturan Profil Agent</h3>
-            <button class="close-x" onclick="tutupModalProfil()">✕</button>
+            <h3>⚙️ Pengaturan Panel Admin</h3>
+            <button class="close-x" onclick="tutupModalPengaturan()">✕</button>
         </div>
 
-        <div class="preview-box">
-            <img id="previewAvatarImg" class="preview-avatar" alt="Preview Foto">
-            <div>
-                <div style="font-weight:700;font-size:14px;" id="previewNameText">Admin CS</div>
-                <div style="font-size:11.5px;color:#64748b;">Tampil langsung di chat member & admin</div>
+        <!-- Bagian Notifikasi -->
+        <div>
+            <div class="setting-section-title">Notifikasi Chat Masuk</div>
+            <div class="notif-card">
+                <div class="notif-info">
+                    <strong>Suara & Pop-up Browser</strong>
+                    <span id="notifStatusDesc">Aktifkan agar chat baru langsung terdengar</span>
+                </div>
+                <button type="button" class="notif-btn" id="notifBtn" onclick="mintaIzinNotif()">🔔 Aktifkan</button>
+            </div>
+        </div>
+
+        <!-- Bagian Profil Agent -->
+        <div>
+            <div class="setting-section-title">Profil Agent CS</div>
+            <div class="preview-box">
+                <img id="previewAvatarImg" class="preview-avatar" alt="Preview Foto">
+                <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="previewNameText">Admin CS</div>
+                    <div style="font-size:11.5px;color:#64748b;">Tampil di layar chat member & admin</div>
+                </div>
             </div>
         </div>
 
@@ -677,13 +797,13 @@
             <div class="photo-actions">
                 <input type="text" id="agentAvatarUrlInput" placeholder="https://..." oninput="updatePreviewProfil()">
                 <input type="file" id="agentAvatarFileInput" accept="image/*" style="display:none;" onchange="uploadFotoProfil(event)">
-                <button type="button" class="btn-secondary" onclick="document.getElementById('agentAvatarFileInput').click()">📁 Pilih Foto</button>
+                <button type="button" class="btn-secondary" onclick="document.getElementById('agentAvatarFileInput').click()">📁 Foto</button>
             </div>
         </div>
 
         <div class="modal-footer">
-            <button type="button" class="btn-secondary" onclick="tutupModalProfil()">Batal</button>
-            <button type="button" class="btn-save" onclick="simpanProfilAgent()">Simpan Perubahan</button>
+            <button type="button" class="btn-secondary" onclick="tutupModalPengaturan()">Tutup</button>
+            <button type="button" class="btn-save" onclick="simpanProfilAgent()">Simpan Profil</button>
         </div>
     </div>
 </div>
@@ -749,14 +869,15 @@
         }
     });
 
-    window.bukaModalProfil = function() {
+    window.bukaModalPengaturan = function() {
         document.getElementById('agentNameInput').value = agentProfile.name;
         document.getElementById('agentAvatarUrlInput').value = agentProfile.avatar;
         updatePreviewProfil();
+        updateNotifButtonUI();
         document.getElementById('profilModal').classList.add('show');
     }
 
-    window.tutupModalProfil = function() {
+    window.tutupModalPengaturan = function() {
         document.getElementById('profilModal').classList.remove('show');
     }
 
@@ -818,7 +939,7 @@
         agentProfile = { name: nama, avatar: foto };
         set(ref(db, 'agentProfile'), agentProfile);
         terapkanProfilKeUI();
-        tutupModalProfil();
+        tutupModalPengaturan();
     }
 
     let currentChatId = null;
@@ -836,17 +957,21 @@
 
     function updateNotifButtonUI() {
         const btn = document.getElementById('notifBtn');
+        const desc = document.getElementById('notifStatusDesc');
         if (!('Notification' in window)) {
             btn.innerText = '🔔 Suara Aktif';
             btn.classList.add('enabled');
+            if (desc) desc.innerText = 'Suara notifikasi aktif di browser ini';
             return;
         }
         if (Notification.permission === 'granted') {
-            btn.innerText = '🔔 Notif Aktif';
+            btn.innerText = '✅ Aktif';
             btn.classList.add('enabled');
+            if (desc) desc.innerText = 'Notifikasi suara & pop-up sudah aktif';
         } else {
-            btn.innerText = '🔔 Notif';
+            btn.innerText = '🔔 Aktifkan';
             btn.classList.remove('enabled');
+            if (desc) desc.innerText = 'Klik tombol untuk mengizinkan notifikasi';
         }
     }
 
@@ -918,6 +1043,19 @@
         return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
+    function setHeaderUserInfo(info) {
+        const nameEl = document.getElementById('active-user-name');
+        const subEl = document.getElementById('active-user-sub');
+        if (!info) {
+            nameEl.innerText = 'Pilih pengguna di kiri';
+            subEl.innerText = 'Klik daftar chat untuk membalas';
+            return;
+        }
+        const isClosed = info.status === 'closed';
+        nameEl.innerText = `${info.username} ${isClosed ? '[Ditutup]' : '[Aktif]'}`;
+        subEl.innerText = `${info.masalah} • ${info.gmail}`;
+    }
+
     function setReplyDisabled(disabled) {
         document.getElementById('adminInput').disabled = disabled;
         document.getElementById('adminKirimBtn').disabled = disabled;
@@ -940,7 +1078,7 @@
 
         currentChatId = null;
         currentInfo = null;
-        document.getElementById('active-user-info').innerText = 'Pilih pengguna di sebelah kiri untuk mulai membalas';
+        setHeaderUserInfo(null);
         document.getElementById('admin-messages').innerHTML = '';
         document.getElementById('hapusSesiBtn').style.display = 'none';
         document.getElementById('userTypingBar').style.display = 'none';
@@ -1033,8 +1171,7 @@
         document.getElementById('hapusSesiBtn').style.display = 'inline-block';
 
         const isClosed = info.status === 'closed';
-        document.getElementById('active-user-info').innerText =
-            `${info.username} (${info.gmail}) • ${info.masalah}${isClosed ? ' [Ditutup]' : ' [Aktif]'}`;
+        setHeaderUserInfo(info);
         setReplyDisabled(isClosed);
 
         const messagesDiv = document.getElementById('admin-messages');
@@ -1050,8 +1187,7 @@
             if (!latestInfo) return;
             currentInfo = latestInfo;
             const closedNow = latestInfo.status === 'closed';
-            document.getElementById('active-user-info').innerText =
-                `${latestInfo.username} (${latestInfo.gmail}) • ${latestInfo.masalah}${closedNow ? ' [Ditutup]' : ' [Aktif]'}`;
+            setHeaderUserInfo(latestInfo);
             setReplyDisabled(closedNow);
             if (closedNow) {
                 document.getElementById('userTypingBar').style.display = 'none';
